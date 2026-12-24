@@ -1,0 +1,24 @@
+<section class="band"><div class="in prose">
+<!-- One block per reel. The link /reels/#id shows that block only. Put id.mp4 in public/reels/. -->
+<article id="static">
+<h1>Why did the CSS disappear?</h1>
+<p class="lead">With DEBUG off, Django stops serving static files.</p>
+<video class="reel" controls playsinline preload="metadata" src="[[v]]static.mp4" aria-label="Reel: why a Django site loses its CSS, and the fix, in Hindi"></video>
+<p>See the full fix in the <a href="[[django]]">Django deployment guide</a>.</p>
+</article>
+<article id="loop">
+<h1>Why does one bot survive this Python loop?</h1>
+<p class="lead">Removing items from a list while you loop over it makes the loop skip the next one.</p>
+<video class="reel" controls playsinline preload="metadata" src="[[v]]loop.mp4" aria-label="Reel: a Python loop that misses a bot, explained in Hindi"></video>
+<h2>The bug</h2>
+<pre><code>users = ["ana", "bot", "bot", "raj"]
+for u in users:
+    if u == "bot":
+        users.remove(u)
+print(users)  # ['ana', 'bot', 'raj']</code></pre>
+<p>The loop counts positions, not names. When the first bot is removed, everything after it shifts one place left. The second bot lands in a position the loop has already passed, so it is never checked.</p>
+<h2>The fix</h2>
+<p>Build a new list and keep only what you want.</p>
+<pre><code>users = [u for u in users if u != "bot"]</code></pre>
+</article>
+</div></section>

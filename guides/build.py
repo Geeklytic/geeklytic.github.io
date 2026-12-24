@@ -17,8 +17,13 @@ PAGES = {  # key: (path, menu label, title, description)
     "filament": ("filament-guide/", "Filament guide", "PLA, PETG or TPU for hot weather", "Which 3D printing filament to choose for heat and monsoon humidity, and what to buy first."),
     "django": ("deploy-django/", "Deploy Django", "Deploy Django: five settings that break first", "How to put a Django app online with Postgres, static files, HTTPS and a working health check."),
     "voice": ("ai-voiceover/", "AI voiceover", "AI voiceover: which plan lets you post it", "How to make an AI voiceover for reels, which ElevenLabs plan allows commercial use, and how to fix technical words."),
+    "reels": ("reels/", "Reels", "Geeklytic reels", "The code behind each Geeklytic reel."),
     "disclosure": ("disclosure/", "How we earn", "How this site earns money", "How links on this site earn money."),
 }
+
+
+# Show only the reel named after # in the link, or the first one.
+ONE_REEL = """<script>{const a=[...document.querySelectorAll('article[id]')],go=()=>{const t=a.find(x=>x.id===location.hash.slice(1))||a[0];a.forEach(x=>{x.hidden=x!==t;if(x!==t)x.querySelector('video').pause()})};addEventListener('hashchange',go);go()}</script>"""
 
 
 def save(path, text):
@@ -41,6 +46,7 @@ def affiliate(m, preview):
 def body(key, preview):
     t = (ROOT / "pages" / f"{key}.html").read_text(encoding="utf-8")
     t = re.sub(r'<a data-aff="([^"]+)">(.*?)</a>', lambda m: affiliate(m, preview), t)
+    t = t.replace("[[v]]", ("" if preview else "/") + "reels/")
     return re.sub(r"\[\[(\w+)\]\]", lambda m: href(m.group(1), preview), t)
 
 
@@ -75,6 +81,8 @@ for k, (path, _, title, desc) in PAGES.items():
     d = dist / path
     d.mkdir(parents=True, exist_ok=True)
     script = '<script src="/calculator.js"></script>' if k == "calc" else ""
+    if k == "reels":
+        script = ONE_REEL
     canon = f'<link rel="canonical" href="{base}/{path}"><meta property="og:title" content="{title}"><meta property="og:description" content="{html.escape(desc)}">'
     save(d / "index.html", head(f"{title} | Geeklytic", desc, canon) + f'<link rel="stylesheet" href="/guides.css"></head><body>{nav(k, False)}<main>{body(k, False)}</main>{foot(False)}{script}</body></html>')
 save(dist / "guides.css", CSS)
