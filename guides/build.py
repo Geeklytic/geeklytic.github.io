@@ -47,7 +47,11 @@ def body(key, preview):
     t = (ROOT / "pages" / f"{key}.html").read_text(encoding="utf-8")
     t = re.sub(r'<a data-aff="([^"]+)">(.*?)</a>', lambda m: affiliate(m, preview), t)
     t = t.replace("[[v]]", ("" if preview else "/") + "reels/")
-    return re.sub(r"\[\[(\w+)\]\]", lambda m: href(m.group(1), preview), t)
+    t = re.sub(r"\[\[(\w+)\]\]", lambda m: href(m.group(1), preview), t)
+    if key != "disclosure":
+        contact = L["site_url"].rstrip("/") + "/#contact" if preview else "/#contact"
+        t += f'<section class="band"><div class="in prose"><h2 style="margin-top:0">Need this done for you?</h2><p>We fix deployments and build websites and web apps. <a href="{contact}">Get in touch</a> and tell us what you need.</p></div></section>'
+    return t
 
 
 def href(key, preview):
