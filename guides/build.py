@@ -13,11 +13,11 @@ CALC = (ROOT / "calculator.js").read_text(encoding="utf-8")
 FONT = '<link rel="icon" href="/favicon.png" type="image/png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">'
 PLAIN = {"railway": "https://railway.com", "hostinger": "https://www.hostinger.com/in", "digitalocean": "https://www.digitalocean.com", "elevenlabs": "https://elevenlabs.io"}
 PAGES = {  # key: (path, menu label, title, description)
-    "calc": ("print-calculator/", "Price calculator", "3D print cost calculator for India", "Work out what to charge for a 3D print in rupees, including filament, electricity, printer wear, your time and failed prints."),
-    "filament": ("filament-guide/", "Filament guide", "PLA, PETG or TPU for Indian weather", "Which 3D printing filament to choose for heat and monsoon humidity in India, and what to buy first."),
+    "calc": ("print-calculator/", "Price calculator", "3D print cost calculator", "Work out what to charge for a 3D print in rupees, including filament, electricity, printer wear, your time and failed prints."),
+    "filament": ("filament-guide/", "Filament guide", "PLA, PETG or TPU for hot weather", "Which 3D printing filament to choose for heat and monsoon humidity, and what to buy first."),
     "django": ("deploy-django/", "Deploy Django", "Deploy Django: five settings that break first", "How to put a Django app online with Postgres, static files, HTTPS and a working health check."),
     "voice": ("ai-voiceover/", "AI voiceover", "AI voiceover: which plan lets you post it", "How to make an AI voiceover for reels, which ElevenLabs plan allows commercial use, and how to fix technical words."),
-    "disclosure": ("disclosure/", "How we earn", "How this site earns money", "How affiliate links on this site work."),
+    "disclosure": ("disclosure/", "How we earn", "How this site earns money", "How links on this site earn money."),
 }
 
 
@@ -34,7 +34,7 @@ def affiliate(m, preview):
     else:
         live, url = bool(L[key]), L[key] or PLAIN[key]
     attrs += 'rel="sponsored nofollow noopener"' if live else 'rel="noopener"'
-    note = "(affiliate)" if live else "(affiliate, not connected yet)" if preview else ""
+    note = "(not connected yet)" if preview and not live else ""
     return f'<a href="{html.escape(url)}" {attrs}>{m.group(2)}</a>' + (f' <span class="aff">{note}</span>' if note else "")
 
 
@@ -59,10 +59,10 @@ def nav(cur, preview):
 
 def foot(preview):
     live = any(L[k] for k in ("amazon_tag", "railway", "hostinger", "digitalocean", "elevenlabs"))
-    t = "Links marked “affiliate” may pay us a commission. You pay the same price. " if live or preview else ""
+    t = "Some links may earn us a commission, at no extra cost to you. " if live or preview else ""
     if L["amazon_tag"]:
         t += "As an Amazon Associate I earn from qualifying purchases. "
-    return f'<footer class="band"><div class="in"><p>{t}<a href="{href("disclosure", preview)}">How this site earns money</a></p><p>Geeklytic Solutions, Kolkata</p></div></footer>'
+    return f'<footer class="band"><div class="in"><p>{t}<a href="{href("disclosure", preview)}">How this site earns money</a></p><p>Geeklytic Solutions</p></div></footer>'
 
 
 def head(title, desc, extra=""):
