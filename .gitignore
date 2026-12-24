@@ -3,3 +3,4 @@ dist
 .env
 *.local
 .hallmark
+guides/preview.html

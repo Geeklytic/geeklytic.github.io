@@ -21,14 +21,27 @@ Drafts stay out of the built pages, but their uploaded pictures are still copied
 The admin page works only on your computer; the live site has none.
 Other copy and the hero image setting are in `src/content.js`.
 
+## Guide pages
+
+Stand-alone pages such as `/deploy-django/` live in `guides/`. The front page does not link to them.
+Edit `guides/pages/`, put affiliate links in `guides/links.json`, then run:
+
+```sh
+python guides/build.py   # writes the pages into public/
+npm run build
+```
+
+Do not edit the generated pages in `public/`. `guides/preview.html` is a local review copy.
+
 ## Deploy
 
-GitHub Pages: every push to `master` runs `.github/workflows/deploy.yml`. In the
-repository settings, set Pages > Source to **GitHub Actions**, and add
-`VITE_WEB3FORMS_KEY` under Secrets and variables > Actions > Variables.
+Live at https://geeklytic.pages.dev on Cloudflare Pages (project `geeklytic`), connected to this
+repository. Every push to `master` builds and deploys it.
 
-Elsewhere: build command `npm run build`, output folder `dist`. Works on Netlify, Vercel or
-Cloudflare Pages. Set the variables from `.env` in the host's dashboard.
+Cloudflare build settings: build command `npm run build`, output directory `dist`, and the variable
+`VITE_WEB3FORMS_KEY` (and `VITE_CONTACT_EMAIL` if used), or the contact form will not send.
+
+`.github/workflows/deploy.yml` still publishes a copy to GitHub Pages on every push to `master`.
 
 ## Still needed
 
