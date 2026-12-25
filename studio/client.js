@@ -234,7 +234,7 @@ function openReel(reel) {
 
   const upload = el("label", { className: "pick" }, hasVideo ? "Replace the video" : "Upload the video", file);
   panel(reel.name,
-    el("p", { className: "row" }, nextTag(reel), el("span", { className: "soft" }, (p.date ? day(p.date) + ", " + clock(p.slot) : "Not scheduled") + " · " + reel.topic)),
+    el("p", { className: "row" }, nextTag(reel), el("span", { className: "soft" }, (p.date ? day(p.date) + ", " + clock(p.slot) : "Not scheduled") + " · " + reel.topic + (reel.look ? " · " + reel.look : ""))),
     el("h3", {}, "Video"), place, el("div", { className: "row" }, upload),
     reel.make && !hasVideo ? el("p", { className: "soft" }, "Make it on your PC: ", el("code", {}, reel.make)) : null,
     el("h3", {}, "Your decision"), el("div", { className: "form" }, el("label", { className: "wide" }, "Notes or changes", note)),
@@ -300,7 +300,7 @@ const VIEWS = {
     return el("div", {}, el("div", { className: "filters" }, choose("reel", "All reels", states), button("Copy my notes", () => {
       const text = reels.filter((r) => r.note).map((r) => r.id + " (" + r.status + "): " + r.note).join("\n");
       if (text) copy(text, "Notes copied. Paste them in the chat."); else say("No notes written yet.");
-    })), el("div", { className: "box" }, table(list, [["Reel", (r) => r.name], ["Posts on", (r) => plan(r).date ? day(plan(r).date) + ", " + clock(plan(r).slot) : "Not scheduled"], ["Topic", (r) => r.topic, "hide"], ["Next step", nextTag]], openReel)));
+    })), el("div", { className: "box" }, table(list, [["Reel", (r) => r.name], ["Posts on", (r) => plan(r).date ? day(plan(r).date) + ", " + clock(plan(r).slot) : "Not scheduled"], ["Topic", (r) => r.topic, "hide"], ["Look", (r) => r.look || "", "hide"], ["Next step", nextTag]], openReel)));
   }],
   ideas: ["Ideas", "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z", () => listing("idea", [["Hook", (x) => x.data.name], ["Topic", (x) => x.data.topic], ["Sends people to", (x) => x.data.sends, "hide"], ["Your approval", (x) => tag(x.data.approval || "To review")]], "topic", "All topics")],
   tasks: ["Tasks", "M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M5 20h15", () => {
