@@ -33,15 +33,15 @@ npm run build
 
 Do not edit the generated pages in `public/`. `guides/preview.html` is a local review copy.
 
-## Studio (private reel review)
+## Studio (private admin panel)
 
-`/studio` on the Cloudflare site lists reel scripts, stills, captions and videos for review, behind a password.
-The code is in `functions/studio/` and `studio/page.js`; the reels themselves live only in the database, not in this
+`/studio` on the Cloudflare site holds the reels, posting calendar, tasks, ideas, programs, results and income, behind a password.
+The code is in `functions/studio/` and `studio/`; the entries themselves live only in the database, not in this
 public repository. The GitHub Pages copy has no studio.
 
 Set up once in Cloudflare: create a D1 database, then in the Pages project's settings add a D1 binding named `DB`
 and a secret named `STUDIO_PASSWORD` (12 characters or more), and redeploy. The tables are created on first use.
-Sign in and import `studio-reels.json`, made by `automation/studio_export.py` in the reels folder.
+Sign in and import `dashboard-import.json`, made by `automation/studio_export.py` in the reels folder.
 
 ## Deploy
 

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeSession, onRequest, validSession } from "../functions/studio/[[path]].js";
 
+import { client } from "../studio/client.js";
+
 const password = "correct horse battery";
 // Enough of D1 for the checks that happen before any data is read.
 const statement = { bind: () => statement, run: async () => ({}), first: async () => ({ count: 0 }), all: async () => ({ results: [] }) };
@@ -22,7 +24,7 @@ test("a session works until it expires, and only with its own password", async (
 });
 
 test("nothing is shown without signing in", async () => {
-  assert.equal((await ask(["api", "reels"])).status, 401);
+  assert.equal((await ask(["api", "all"])).status, 401);
   assert.match(await (await ask([])).text(), /type="password"/);
 });
 
@@ -34,6 +36,10 @@ test("stays closed until a long password is set", async () => {
 test("another site cannot send changes", async () => {
   const headers = { Origin: "https://evil.example", Cookie: "studio=" + (await makeSession(password)) };
   assert.equal((await ask(["api", "review", "a"], { method: "PUT", headers, body: "{}" })).status, 403);
+});
+
+test("the browser script is valid", () => {
+  assert.doesNotThrow(() => new Function(client));
 });
 
 test("a wrong password is refused", async () => {

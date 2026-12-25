@@ -1,4 +1,4 @@
-// Private review page for reels, at /studio. Runs only on Cloudflare Pages.
+// Private admin panel for reels, schedule, tasks and income, at /studio. Runs only on Cloudflare Pages.
 // Needs a D1 binding named DB and a secret named STUDIO_PASSWORD (12 characters or more).
 import { loginPage, studioPage } from "../../studio/page.js";
 
@@ -12,7 +12,10 @@ const TABLES = [
    status TEXT NOT NULL DEFAULT 'To review', note TEXT NOT NULL DEFAULT '', video INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS chunks (id TEXT, n INTEGER, data TEXT NOT NULL, PRIMARY KEY (id, n))`,
   `CREATE TABLE IF NOT EXISTS tries (ip TEXT, at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS items (kind TEXT, id TEXT, data TEXT NOT NULL, PRIMARY KEY (kind, id))`,
 ];
+let ready = false; // tables are checked once per running copy
+const KINDS = ["plan", "task", "program", "idea", "income", "earning", "note", "setting"];
 
 const encoder = new TextEncoder();
 async function sign(password, text) {
@@ -56,7 +59,7 @@ function html(make, status = 200) {
       "Content-Type": "text/html; charset=utf-8",
       "Content-Security-Policy":
         `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src data:; ` +
-        "media-src blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "media-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     },
   });
 }
@@ -86,9 +89,32 @@ async function login(request, env) {
 async function api(request, env, [kind, id, part]) {
   const { DB } = env;
   const { method } = request;
-  if (kind === "reels" && method === "GET") {
-    const { results } = await DB.prepare("SELECT id, data, status, note, video FROM reels").all();
-    return json(results.map(({ data, ...rest }) => ({ ...JSON.parse(data), ...rest })));
+  if (kind === "all" && method === "GET") {
+    const [reels, items] = await DB.batch([
+      DB.prepare("SELECT id, data, status, note, video FROM reels"),
+      DB.prepare("SELECT kind, id, data FROM items"),
+    ]);
+    return json({
+      reels: reels.results.map(({ data, ...rest }) => ({ ...JSON.parse(data), ...rest })),
+      items: items.results.map((row) => ({ ...row, data: JSON.parse(row.data) })),
+    });
+  }
+  if (kind === "items" && method === "PUT") {
+    // mode=add keeps what is already there; mode=save overwrites. One query, whatever the number of items.
+    const text = await request.text();
+    const list = JSON.parse(text);
+    const good = Array.isArray(list) && list.length <= 1000 && text.length <= MAX_TEXT && list.every((x) =>
+      KINDS.includes(x?.kind) && /^[a-z0-9-]{1,60}$/.test(x.id) && x.data && typeof x.data === "object" && !Array.isArray(x.data));
+    if (!good) return plain("Those entries could not be read", 400);
+    const word = new URL(request.url).searchParams.get("mode") === "add" ? "IGNORE" : "REPLACE";
+    await DB.prepare(
+      `INSERT OR ${word} INTO items SELECT json_extract(value, '$.kind'), json_extract(value, '$.id'), json_extract(value, '$.data') FROM json_each(?)`,
+    ).bind(text).run();
+    return json({ ok: true });
+  }
+  if (kind === "item" && method === "DELETE") {
+    await DB.prepare("DELETE FROM items WHERE kind = ? AND id = ?").bind(id || "", part || "").run();
+    return json({ ok: true });
   }
   if (!/^[a-z0-9-]{1,60}$/.test(id || "")) return plain("Unknown reel", 404);
 
@@ -153,7 +179,10 @@ export async function onRequest({ request, env, params }) {
   const path = params.path || [];
   if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) return plain("Not allowed", 403);
   try {
-    await env.DB.batch(TABLES.map((sql) => env.DB.prepare(sql)));
+    if (!ready) {
+      await env.DB.batch(TABLES.map((sql) => env.DB.prepare(sql)));
+      ready = true;
+    }
     if (path[0] === "login" && request.method === "POST") return await login(request, env);
     const signedIn = await validSession(env.STUDIO_PASSWORD, request.headers.get("Cookie"));
     if (path[0] === "api") return signedIn ? await api(request, env, path.slice(1)) : plain("Sign in first", 401);
