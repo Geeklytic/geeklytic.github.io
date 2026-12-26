@@ -245,6 +245,8 @@ function openReel(reel) {
     reel.caption ? button("Copy caption", () => copy(reel.caption, "Caption copied.")) : null,
     reel.youtube ? el("h3", {}, "YouTube caption") : null, reel.youtube ? el("p", { className: "pre" }, reel.youtube) : null,
     reel.youtube ? button("Copy YouTube caption", () => copy(reel.youtube, "YouTube caption copied.")) : null,
+    reel.tags ? el("h3", {}, "YouTube tags") : null, reel.tags ? el("p", { className: "pre" }, reel.tags) : null,
+    reel.tags ? button("Copy YouTube tags", () => copy(reel.tags, "YouTube tags copied.")) : null,
     el("h3", {}, "Script"), list,
     ...(reel.status === "Posted" ? [el("h3", {}, "Results"), numbers, el("div", { className: "end" }, button("Save results", keep, "main"))] : []));
   load();
