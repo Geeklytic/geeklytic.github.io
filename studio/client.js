@@ -241,8 +241,10 @@ function openReel(reel) {
     el("div", { className: "end row" }, main ? button(main[0], decide(main[1]), "main") : null, ...others.map(([label, s]) => button(label, decide(s))), button("Save note", decide(reel.status))),
     reel.info ? el("h3", {}, "Good to know") : null, reel.info ? el("p", {}, reel.info) : null,
     el("h3", {}, "Schedule"), when, el("div", { className: "end" }, button("Save date", move)),
-    reel.caption ? el("h3", {}, "Caption") : null, reel.caption ? el("p", { className: "pre" }, reel.caption) : null,
+    reel.caption ? el("h3", {}, "Instagram and Facebook caption") : null, reel.caption ? el("p", { className: "pre" }, reel.caption) : null,
     reel.caption ? button("Copy caption", () => copy(reel.caption, "Caption copied.")) : null,
+    reel.youtube ? el("h3", {}, "YouTube caption") : null, reel.youtube ? el("p", { className: "pre" }, reel.youtube) : null,
+    reel.youtube ? button("Copy YouTube caption", () => copy(reel.youtube, "YouTube caption copied.")) : null,
     el("h3", {}, "Script"), list,
     ...(reel.status === "Posted" ? [el("h3", {}, "Results"), numbers, el("div", { className: "end" }, button("Save results", keep, "main"))] : []));
   load();
